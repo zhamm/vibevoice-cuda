@@ -13,7 +13,9 @@ This is a small Flask-based web wrapper around **VibeVoice-Realtime-0.5B** that:
 - Docker
 - NVIDIA GPU + NVIDIA Container Toolkit (for GPU mode – optional but recommended)
 - Internet access on first run (to download the model from Hugging Face)
-
+- NOTE:  This will not work on newer Blackwell architecture GPUs (RTX 50 series) until pytorch
+  stable builds catch up.  This DOES work on Ada Lovelace and older cards however.
+  
 ## Build and run
 
 ```bash
