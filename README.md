@@ -23,7 +23,7 @@ docker compose up --build
 Then open:
 
 ```text
-http://localhost:8080
+http://[YOUR_SERVER_IP]:8081
 ```
 
 ## GPU vs CPU
