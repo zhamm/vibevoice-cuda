@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>VibeVoice Realtime TTS</title>
+    <style>
+        body { font-family: system-ui, sans-serif; margin: 24px; max-width: 900px; }
+        textarea { width: 100%; min-height: 160px; }
+        label { display: inline-block; margin-top: 8px; }
+        #controls { margin-top: 12px; }
+    </style>
+</head>
+<body>
+    <h2>VibeVoice Realtime TTS</h2>
+    <p>
+        Type some text, pick a voice style, and generate speech.
+    </p>
+
+    <label for="voiceSelect">Voice style:</label>
+    <select id="voiceSelect"></select>
+
+    <label>
+        <input type="checkbox" id="useMemory" />
+        Use prompt memory for this session
+    </label>
+
+    <br><br>
+    <textarea id="text" placeholder="Enter text to speak..."></textarea>
+
+    <div id="controls">
+        <button id="generateBtn">Generate Speech</button>
+        <span id="status"></span>
+    </div>
+
+    <br>
+    <audio id="player" controls></audio>
+    <br>
+    <a id="downloadLink" href="#" download="speech.mp3" style="display:none;">Download MP3</a>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
