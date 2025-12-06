@@ -1,3 +1,12 @@
-flask
+flask>=2.3.0
 flask-cors
+gradio>=4.0.0
+fastapi
+uvicorn[standard]
+python-multipart
+soundfile
 pydub
+transformers==4.51.3
+diffusers>=0.30.0
+accelerate>=0.30.0
+huggingface_hub

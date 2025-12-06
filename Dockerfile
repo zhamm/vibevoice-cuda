@@ -1,37 +1,45 @@
-FROM pytorch/pytorch:2.3.0-cuda12.1-cudnn8-runtime
+# ----------------------------------------
+# VibeVoice + CUDA 12.8 + Blackwell + Flash-Attn
+# ----------------------------------------
+FROM nvidia/cuda:12.8.0-runtime-ubuntu22.04
 
-# Install system deps
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    ffmpeg git \
+# System packages
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y \
+    python3 python3-pip git build-essential ninja-build ffmpeg libsndfile1 \
     && rm -rf /var/lib/apt/lists/*
 
+# Upgrade pip
+RUN python3 -m pip install --upgrade pip wheel setuptools packaging
+
+# PyTorch 2.7.0 + cu128
+RUN pip3 install --no-cache-dir \
+    torch==2.7.0 torchvision==0.22.0 torchaudio==2.7.0 \
+    --index-url https://download.pytorch.org/whl/cu128
+
+# Flash-Attention 2.8.3 pre-built wheel (perfect for torch 2.7 + cu128)
+RUN pip install --no-cache-dir \
+    https://github.com/Dao-AILab/flash-attention/releases/download/v2.8.3/flash_attn-2.8.3+cu12torch2.7cxx11abiFALSE-cp310-cp310-linux_x86_64.whl
+
+# Working directory
 WORKDIR /app
-RUN mkdir static/
 
-# Python deps for the web server
+# Your own web requirements (Flask + whatever you actually use)
 COPY requirements.txt ./
-RUN pip install --upgrade pip && pip install -r requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir transformers
 
-# Get VibeVoice and install it (includes model code + deps)
-RUN git clone https://github.com/microsoft/VibeVoice.git /app/VibeVoice \
-    && pip install -e /app/VibeVoice --verbose
+# Clone & install VibeVoice (the official repo has no requirements.txt → install editable with --no-deps)
+RUN git clone https://github.com/microsoft/VibeVoice.git /app/VibeVoice
+RUN pip install --no-cache-dir -e /app/VibeVoice --no-deps
 
-# Copy our app code
+# Your custom files
 COPY server.py ./
 COPY static ./static
+COPY voices ./voices
 
-# Bring the demo voice prompts into a stable path
-#RUN mkdir -p /app/voices && \
-#    if [ -d "/app/VibeVoice/demo/voices/streaming_model" ]; then cp -r /app/VibeVoice/demo/voices/streaming_model /app/voices/; fi
-#COPY voices/streaming_model /app/voices/streaming_model
-COPY voices /app/voices
-
+# Environment
+ENV TORCH_DTYPE=torch.bfloat16
+ENV VIBEVOICE_DEVICE=cuda
 
 EXPOSE 8080
-
-ENV MODEL_PATH=microsoft/VibeVoice-Realtime-0.5B
-# MODEL_DEVICE can be: cuda, cpu, mps  (default cuda, will auto-fallback)
-ENV MODEL_DEVICE=cuda
-ENV VOICE_DIR=/app/voices/streaming_model
-
-CMD ["python", "server.py"]
+CMD ["python3", "server.py"]
